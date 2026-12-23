@@ -97,3 +97,14 @@ document.querySelector('footer').textContent='图片来源 Wallhaven / Wikimedia
 tip.textContent='每日自动更新 · 可按分类、手机/电脑、1080P/2K/4K清晰度和资源源筛选，点开图片预览下载高清原图。';
 reset(1);
 </script>
+
+<script>
+// Picsum 图片改走同源 /img 代理 + 缩小缩略图 + 失败直连重试，修手机端空白
+(()=>{const px=u=>'/img?u='+encodeURIComponent(u);
+const fix=im=>{if(!im||im.tagName!=='IMG')return;const s=im.getAttribute('src')||'';if(!s.startsWith('https://picsum.photos/'))return;im.dataset.direct=s;im.referrerPolicy='no-referrer';if(im.id!=='big')im.loading='eager';im.src=px(s.replace('/540/960','/360/640').replace('/800/450','/640/360'))};
+document.querySelectorAll('img').forEach(fix);
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')fix(m.target);m.addedNodes.forEach(n=>{if(n.tagName==='IMG')fix(n);if(n.querySelectorAll)n.querySelectorAll('img').forEach(fix)})})).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG'||!im.dataset.direct||im.dataset.retried)return;im.dataset.retried='1';im.src=im.dataset.direct+'?r='+Date.now()},true);
+const bg=document.querySelector('.bg');if(bg)bg.style.backgroundImage='url('+px('https://picsum.photos/seed/wallpaper-day/1200/800')+')';
+})();
+</script>
