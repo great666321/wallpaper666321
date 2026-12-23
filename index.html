@@ -4,8 +4,7 @@
 header{position:sticky;top:0;z-index:5;padding:10px 12px;background:rgba(255,255,255,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.18)}
 .wrap{max-width:1080px;margin:auto}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:16px;margin:0}.sub{opacity:.75;font-size:11px}.sp{flex:1}
 a.btn,button{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;text-decoration:none;backdrop-filter:blur(10px)}
-button.on{background:rgba(255,255,255,.85);color:#17304f;font-weight:600}main{padding:12px}.tip{opacity:.8;margin:2px 2px 10px}
-.cats{margin-top:8px}.devs{margin-top:8px}
+button.on{background:rgba(255,255,255,.85);color:#17304f;font-weight:600}main{padding:12px}.tip{opacity:.8;margin:2px 2px 10px}.cats,.devs{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid.pc{grid-template-columns:1fr}
 .card{margin:0;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);cursor:pointer}
 .card img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:rgba(255,255,255,.08)}.grid.pc img,.card.wide img{aspect-ratio:16/9}
@@ -16,25 +15,21 @@ figcaption{padding:6px 8px;display:flex;justify-content:space-between;gap:6px}.d
 footer{text-align:center;opacity:.65;padding:16px;font-size:11px}
 </style></head><body><div class=bg></div>
 <header><div class='wrap row'><h1>🖼 每日壁纸</h1><span class=sub id=date></span><span class=sp></span><a class=btn href='https://nav666321.pages.dev/'>导航</a><button id=more>换一批</button></div>
-<nav class='wrap row cats' aria-label=壁纸分类>
-<button data-c=today class=on>今日精选</button><button data-c=landscape>🏔 风景</button><button data-c=anime>🌸 动漫</button><button data-c=woman>💃 美女</button><button data-c=car>🚗 汽车</button><button data-c=game>🎮 游戏</button><button data-c=nature>🌿 自然</button><button data-c=city>🌆 城市</button><button data-c=animals>🐱 动物</button><button data-c=space>🚀 太空</button><button data-c=abstract>🎨 抽象</button><button data-c=food>🍰 美食</button>
-</nav>
+<nav class='wrap row cats' aria-label=壁纸分类><button data-c=today class=on>今日精选</button><button data-c=landscape>🏔 风景</button><button data-c=anime>🌸 动漫</button><button data-c=woman>💃 美女</button><button data-c=car>🚗 汽车</button><button data-c=game>🎮 游戏</button><button data-c=nature>🌿 自然</button><button data-c=city>🌆 城市</button><button data-c=animals>🐱 动物</button><button data-c=space>🚀 太空</button><button data-c=abstract>🎨 抽象</button><button data-c=food>🍰 美食</button></nav>
 <div class='wrap row devs'><button data-d=all class=on>全部尺寸</button><button data-d=phone>📱 手机壁纸</button><button data-d=pc>💻 电脑壁纸</button></div></header>
 <main class=wrap><p class=tip id=tip>每日自动更新 · 点分类换图，点开图片预览，可下载高清原图。</p><section class=grid id=grid></section></main>
 <footer>图片来源 Wallhaven / Lorem Picsum · 仅供个人壁纸使用</footer>
 <div id=view><img id=big alt=壁纸预览><div class=row><button id=down>⬇ 下载高清图</button><a class=btn id=open target=_blank rel=noopener>打开原图</a><button id=close>关闭</button></div><span class=sub>手机也可长按图片保存</span></div>
 <script>
-const day=new Date().toISOString().slice(0,10);let cat='today',dev='all',batch=0,cur='';
-date.textContent=day+' 更新';
-const Q={landscape:['landscape','100'],anime:['anime','010'],woman:['woman','100'],car:['car','100'],game:['video games','111'],nature:['nature','100'],city:['city','100'],animals:['animals','100'],space:['space','100'],abstract:['abstract','100'],food:['food','100']};
+const day=new Date().toISOString().slice(0,10);let cat='today',dev='all',batch=0,cur='';date.textContent=day+' 更新';
+const Q={landscape:'landscape',anime:'anime',woman:'woman',car:'car',game:'video games',nature:'nature',city:'city',animals:'animals',space:'space',abstract:'abstract',food:'food'};
 const NAME={today:'今日精选',landscape:'风景',anime:'动漫',woman:'美女',car:'汽车',game:'游戏',nature:'自然',city:'城市',animals:'动物',space:'太空',abstract:'抽象',food:'美食'};
 function picsum(){let a=[];for(let i=0;i<24;i++){let wide=dev=='pc'||(dev=='all'&&i%3==2),seed=day+'-'+cat+'-'+(batch*24+i);a.push({thumb:'https://picsum.photos/seed/'+seed+(wide?'/800/450':'/540/960'),full:'https://picsum.photos/seed/'+seed+(wide?'/1920/1080':'/1080/1920'),label:wide?'电脑 1920×1080':'手机 1080×1920',wide})}return a}
-async function load(){if(cat=='today')return picsum();let [q,c]=Q[cat],u='https://wallhaven.cc/api/v1/search?q='+encodeURIComponent(q)+'&categories='+c+'&purity=100&sorting=toplist&order=desc&page='+(batch+1);if(dev=='phone')u+='&ratios=portrait';if(dev=='pc')u+='&ratios=landscape';let r=await fetch(u);if(!r.ok)throw 0;let j=await r.json();return j.data.map(x=>({thumb:x.thumbs.large,full:x.path,label:x.resolution,wide:x.dimension_x>x.dimension_y}))}
+async function load(){if(cat=='today')return picsum();let u='/api?q='+encodeURIComponent(Q[cat])+'&page='+(batch+1);if(dev=='phone')u+='&ratio=portrait';if(dev=='pc')u+='&ratio=landscape';let r=await fetch(u);if(!r.ok)throw 0;let j=await r.json();return j.data.map(x=>({thumb:x.thumbs.large,full:x.path,label:x.resolution,wide:x.dimension_x>x.dimension_y}))}
 async function render(){grid.className='grid'+(dev=='pc'?' pc':'');grid.innerHTML='<p class=tip>加载'+NAME[cat]+'壁纸中…</p>';tip.textContent=NAME[cat]+'壁纸 · 点分类换图，点开图片预览，可下载高清原图。';let items;try{items=await load()}catch(e){items=picsum()}if(!items.length)items=picsum();grid.innerHTML='';items.forEach(it=>{let f=document.createElement('figure');f.className='card'+(it.wide?' wide':'');f.innerHTML='<img loading=lazy src="'+it.thumb+'" alt="'+NAME[cat]+'高清壁纸"><figcaption><span>'+NAME[cat]+' '+it.label+'</span><span class=dl>点开下载 ↓</span></figcaption>';f.onclick=()=>{cur=it.full;big.src=it.full;open.href=it.full;view.classList.add('open')};grid.append(f)})}
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.c;batch=0;render()});
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-d]').forEach(x=>x.classList.remove('on'));b.classList.add('on');dev=b.dataset.d;batch=0;render()});
-more.onclick=()=>{batch++;render();scrollTo({top:0,behavior:'smooth'})};
-close.onclick=()=>view.classList.remove('open');view.onclick=e=>{if(e.target==view)view.classList.remove('open')};
+more.onclick=()=>{batch++;render();scrollTo({top:0,behavior:'smooth'})};close.onclick=()=>view.classList.remove('open');view.onclick=e=>{if(e.target==view)view.classList.remove('open')};
 down.onclick=async()=>{down.textContent='下载中…';try{let r=await fetch(cur),b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallpaper-'+cat+'-'+day+'.jpg';a.click()}catch(e){window.open(cur)}down.textContent='⬇ 下载高清图'};
 render();
 </script></body></html>
