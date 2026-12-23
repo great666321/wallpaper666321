@@ -1,0 +1,36 @@
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><title>每日壁纸 · 手机电脑高清下载</title><meta name=description content='每日更新高清壁纸，手机与电脑分类，点开即可下载。'><style>
+*{box-sizing:border-box}body{margin:0;font:12px/1.5 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#fff;background:#101827;min-height:100vh}
+.bg{position:fixed;inset:0;background:url(https://picsum.photos/seed/wallpaper-day/1200/800) center/cover;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.15);z-index:-1}
+header{position:sticky;top:0;z-index:5;padding:10px 12px;background:rgba(255,255,255,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.18)}
+.wrap{max-width:1080px;margin:auto}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:16px;margin:0}.sub{opacity:.75;font-size:11px}.sp{flex:1}
+a.btn,button{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;text-decoration:none;backdrop-filter:blur(10px)}
+button.on{background:rgba(255,255,255,.85);color:#17304f;font-weight:600}main{padding:12px}.tip{opacity:.8;margin:2px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid.pc{grid-template-columns:1fr}
+.card{margin:0;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);cursor:pointer}
+.card img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:rgba(255,255,255,.08)}.grid.pc img,.card.wide img{aspect-ratio:16/9}
+figcaption{padding:6px 8px;display:flex;justify-content:space-between;gap:6px}.dl{opacity:.85;white-space:nowrap}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.grid.pc{grid-template-columns:repeat(3,1fr)}}
+#view{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:14px;background:rgba(8,12,20,.72);backdrop-filter:blur(16px)}
+#view.open{display:flex}#view img{max-width:100%;max-height:78vh;border-radius:14px;border:1px solid rgba(255,255,255,.3);object-fit:contain}
+footer{text-align:center;opacity:.65;padding:16px;font-size:11px}
+</style></head><body><div class=bg></div>
+<header><div class='wrap row'><h1>🖼 每日壁纸</h1><span class=sub id=date></span><span class=sp></span><a class=btn href='https://nav666321.pages.dev/'>导航</a><button id=more>换一批</button></div>
+<div class='wrap row' style='margin-top:8px'><button data-c=today class=on>今日精选</button><button data-c=phone>📱 手机壁纸</button><button data-c=pc>💻 电脑壁纸</button></div></header>
+<main class=wrap><p class=tip>每日自动更新 · 点开图片预览，可下载高清原图（手机 1080×1920 / 电脑 1920×1080）。</p><section class=grid id=grid></section></main>
+<footer>图片来源 Lorem Picsum · 仅供个人壁纸使用</footer>
+<div id=view><img id=big alt=壁纸预览><div class=row><button id=down>⬇ 下载高清图</button><a class=btn id=open target=_blank rel=noopener>打开原图</a><button id=close>关闭</button></div><span class=sub>手机也可长按图片保存</span></div>
+<script>
+const d=new Date(),day=d.toISOString().slice(0,10);let cat='today',batch=0,cur='';
+date.textContent=day+' 更新';
+function render(){grid.className='grid'+(cat=='pc'?' pc':'');grid.innerHTML='';
+for(let i=0;i<24;i++){let wide=cat=='pc'||(cat=='today'&&i%3==2),seed=day+'-'+cat+'-'+(batch*24+i);
+let thumb='https://picsum.photos/seed/'+seed+(wide?'/800/450':'/540/960'),full='https://picsum.photos/seed/'+seed+(wide?'/1920/1080':'/1080/1920');
+let f=document.createElement('figure');f.className='card'+(wide?' wide':'');
+f.innerHTML='<img loading=lazy src='+thumb+' alt=高清壁纸><figcaption><span>'+(wide?'电脑 1920×1080':'手机 1080×1920')+'</span><span class=dl>点开下载 ↓</span></figcaption>';
+f.onclick=()=>{cur=full;big.src=full;open.href=full;view.classList.add('open')};grid.append(f)}}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.c;batch=0;render()});
+more.onclick=()=>{batch++;render();scrollTo({top:0,behavior:'smooth'})};
+close.onclick=()=>view.classList.remove('open');view.onclick=e=>{if(e.target==view)view.classList.remove('open')};
+down.onclick=async()=>{down.textContent='下载中…';try{let r=await fetch(cur),b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallpaper-'+day+'.jpg';a.click()}catch(e){window.open(cur)}down.textContent='⬇ 下载高清图'};
+render();
+</script></body></html>
