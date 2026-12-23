@@ -75,3 +75,25 @@ $('closeBtn').onclick=()=>closeView();$('view').onclick=e=>{if(e.target===$('vie
 $('down').onclick=async()=>{$('down').textContent='下载中…';try{let r=await fetch(cur),b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallpaper-'+cat+'-'+day+'.jpg';a.click()}catch(e){window.open(cur)}$('down').textContent='⬇ 下载高清图'};
 reset(1);
 </script></body></html>
+
+<script>
+let resF='',srcF='all';
+const KW={today:'landscape',landscape:'landscape',anime:'anime',woman:'woman',car:'car',game:'game',nature:'nature',city:'city',animals:'animal',space:'space',abstract:'abstract',food:'food'};
+function dims(wide){const m={'':[1920,1080],'1080':[1920,1080],'2k':[2560,1440],'4k':[3840,2160]}[resF];return wide?m:[m[1],m[0]];}
+function gen(p,kind){const a=[],off=(p-1)*24;for(let i=0;i<24;i++){const wide=dev=='pc'||(dev=='all'&&i%3==2),d=dims(wide),n=off+i+1;if(kind=='picsum'){const seed=day+'-'+cat+'-'+n;a.push({thumb:'https://picsum.photos/seed/'+seed+(wide?'/800/450':'/540/960'),full:'https://picsum.photos/seed/'+seed+'/'+d[0]+'/'+d[1],label:d[0]+'x'+d[1]+' · Picsum',wide});}else{const kw=KW[cat]||'landscape',lock=n*7+(cat.length*131);a.push({thumb:'https://loremflickr.com/'+(wide?'800/450':'540/960')+'/'+kw+'?lock='+lock,full:'https://loremflickr.com/'+d[0]+'/'+d[1]+'/'+kw+'?lock='+lock,label:d[0]+'x'+d[1]+' · LoremFlickr',wide});}}return a;}
+picsum=p=>gen(p,'picsum');
+async function apiItems(p){let u='/api?q='+encodeURIComponent(Q[cat]||'landscape')+'&page='+p+'&src='+srcF;if(resF)u+='&res='+resF;if(dev=='phone')u+='&ratio=portrait';if(dev=='pc')u+='&ratio=landscape';const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();return (j.data||[]).map(x=>({thumb:x.thumbs.large,full:x.path,label:x.resolution+' · '+(x.source||'Wallhaven'),wide:x.dimension_x>x.dimension_y}));}
+fetchPage=async p=>{
+if(srcF=='picsum')return{items:gen(p,'picsum'),last:0};
+if(srcF=='loremflickr')return{items:gen(p,'loremflickr'),last:0};
+if(cat=='today'&&srcF=='all'){let items=[];try{items=await apiItems(p);}catch(e){}const g=gen(p,'loremflickr').concat(gen(p,'picsum'));const out=[];for(let i=0;i<Math.max(items.length,24);i++){if(items[i])out.push(items[i]);if(i%3==2&&g[i])out.push(g[i]);}return{items:out.length?out:g,last:0};}
+const items=await apiItems(p);
+if(srcF=='all'&&items.length){const g=gen(p,'loremflickr');for(let i=8;i>0;i--)items.splice(i*3,0,g[i]);}
+return{items,last:0};};
+function mkRow(anchor,items,fn){const d=document.createElement('div');d.className='wrap row';d.style.marginTop='8px';items.forEach(([v,t],i)=>{const b=document.createElement('button');b.textContent=t;if(i==0)b.className='on';b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));fn(v);reset(1);};d.appendChild(b);});anchor.after(d);return d;}
+const resRow=mkRow(document.querySelector('.devs'),[['','全部清晰度'],['1080','1080P'],['2k','2K'],['4k','4K']],v=>resF=v);
+mkRow(resRow,[['all','全部源'],['wallhaven','Wallhaven'],['wikimedia','Wikimedia'],['nasa','NASA'],['loremflickr','LoremFlickr'],['picsum','Picsum']],v=>srcF=v);
+document.querySelector('footer').textContent='图片来源 Wallhaven / Wikimedia Commons / NASA / LoremFlickr / Lorem Picsum · 仅供个人壁纸使用';
+tip.textContent='每日自动更新 · 可按分类、手机/电脑、1080P/2K/4K清晰度和资源源筛选，点开图片预览下载高清原图。';
+reset(1);
+</script>
